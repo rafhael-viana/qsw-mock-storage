@@ -1,10 +1,65 @@
 // Funções compartilhadas pelas páginas da interface.
 
+// ---------- Sessão (token salvo no navegador após o login) ----------
+
+function obterToken() {
+  return localStorage.getItem("token");
+}
+
+function salvarSessao(token, usuario) {
+  localStorage.setItem("token", token);
+  localStorage.setItem("usuario", usuario);
+}
+
+function limparSessao() {
+  localStorage.removeItem("token");
+  localStorage.removeItem("usuario");
+}
+
+let redirecionandoParaLogin = false;
+
+function irParaLogin(mensagem) {
+  if (redirecionandoParaLogin) return; // mantém só o primeiro redirecionamento
+  redirecionandoParaLogin = true;
+  const params = new URLSearchParams({ next: window.location.pathname + window.location.search });
+  if (mensagem) params.set("msg", mensagem);
+  window.location.replace(`/ui/login.html?${params}`);
+}
+
+// Chamada no topo das páginas protegidas: sem token, manda para o login.
+function exigirLogin() {
+  if (!obterToken()) {
+    irParaLogin("Faça login para continuar.");
+    return false;
+  }
+  return true;
+}
+
+async function sair() {
+  try {
+    await api("/auth/logout", { method: "POST" });
+  } catch (e) {
+    // Mesmo se o token já tiver expirado, a sessão local é encerrada.
+  }
+  limparSessao();
+  window.location.href = "/ui/login.html";
+}
+
+// ---------- Chamadas à API ----------
+
 async function api(caminho, opcoes = {}) {
-  const resposta = await fetch(caminho, {
-    headers: { "Content-Type": "application/json" },
-    ...opcoes,
-  });
+  const headers = { "Content-Type": "application/json" };
+  const token = obterToken();
+  if (token) headers.Authorization = `Bearer ${token}`;
+
+  const resposta = await fetch(caminho, { headers, ...opcoes });
+
+  // Token ausente/inválido numa rota protegida: volta para o login.
+  if (resposta.status === 401 && caminho !== "/auth/login") {
+    limparSessao();
+    irParaLogin("Sua sessão expirou. Entre novamente.");
+    throw new Error("Não autenticado");
+  }
 
   if (resposta.status === 204) return null;
 
@@ -32,10 +87,10 @@ function mostrarMensagem(texto, tipo = "sucesso") {
 }
 
 // Mensagem enviada por outra página via ?msg=... (ex.: após cadastrar um produto).
-function mostrarMensagemDaUrl() {
+function mostrarMensagemDaUrl(tipo = "sucesso") {
   const params = new URLSearchParams(window.location.search);
   const msg = params.get("msg");
-  if (msg) mostrarMensagem(msg, "sucesso");
+  if (msg) mostrarMensagem(msg, tipo);
 }
 
 function formatarPreco(valor) {
@@ -50,4 +105,15 @@ function marcarLinkAtivo() {
   });
 }
 
-document.addEventListener("DOMContentLoaded", marcarLinkAtivo);
+// Mostra o usuário logado e liga o botão "Sair" da barra lateral.
+function prepararBarraLateral() {
+  const nome = document.querySelector("[data-testid='usuario-logado']");
+  if (nome) nome.textContent = localStorage.getItem("usuario") || "";
+  const botao = document.querySelector("[data-testid='botao-sair']");
+  if (botao) botao.addEventListener("click", sair);
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  marcarLinkAtivo();
+  prepararBarraLateral();
+});

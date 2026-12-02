@@ -10,6 +10,8 @@ body {
 }
 
 .sidebar {
+  display: flex;
+  flex-direction: column;
   width: 220px;
   background: #1f2933;
   color: #fff;
@@ -120,3 +122,9 @@ td.acoes button, td.acoes .botao { padding: 4px 10px; font-size: 0.85rem; }
 .mensagem.sucesso { background: #e3f9e5; color: #1b5e20; }
 .mensagem.erro { background: #fdecea; color: #b71c1c; }
 .mensagem[hidden] { display: none; }
+
+.sidebar nav { flex: 1; }
+.sessao { display: grid; gap: 8px; font-size: 0.9rem; color: #cbd2d9; }
+
+body.pagina-login { justify-content: center; align-items: flex-start; }
+body.pagina-login main { max-width: 420px; margin-top: 10vh; }

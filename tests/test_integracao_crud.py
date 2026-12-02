@@ -21,6 +21,7 @@ from sqlalchemy.orm import sessionmaker
 
 from app import database
 import app.main as main
+from tests.apoio import autenticar
 
 
 @pytest.fixture
@@ -37,6 +38,7 @@ def client(tmp_path, monkeypatch):
 
     try:
         with TestClient(main.app) as cliente:
+            autenticar(cliente)  # rotas de produtos exigem login
             yield cliente
     finally:
         engine.dispose()

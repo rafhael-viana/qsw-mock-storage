@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Estoque - Entrar</title>
+  <link rel="stylesheet" href="/ui/style.css">
+</head>
+<body class="pagina-login">
+  <main>
+    <h2>Estoque</h2>
+    <p>Entre para gerenciar os produtos.</p>
+    <div class="mensagem" data-testid="mensagem" hidden></div>
+
+    <form data-testid="form-login" novalidate>
+      <label>Usuário
+        <input name="usuario" data-testid="campo-usuario" autocomplete="username">
+      </label>
+      <label>Senha
+        <input name="senha" data-testid="campo-senha" type="password" autocomplete="current-password">
+      </label>
+      <div>
+        <button type="submit" data-testid="botao-entrar">Entrar</button>
+      </div>
+    </form>
+  </main>
+
+  <script src="/ui/app.js"></script>
+  <script>
+    // Já logado? Vai direto para a lista.
+    if (obterToken()) window.location.replace("/ui/");
+
+    mostrarMensagemDaUrl("erro");
+
+    document.querySelector("[data-testid='form-login']").addEventListener("submit", async (evento) => {
+      evento.preventDefault();
+      const form = evento.target;
+      try {
+        const resposta = await api("/auth/login", {
+          method: "POST",
+          body: JSON.stringify({ usuario: form.usuario.value.trim(), senha: form.senha.value }),
+        });
+        salvarSessao(resposta.access_token, resposta.usuario);
+        const destino = new URLSearchParams(window.location.search).get("next") || "/ui/";
+        window.location.href = destino.startsWith("/ui/") ? destino : "/ui/";
+      } catch (e) {
+        mostrarMensagem(`Não foi possível entrar: ${e.message}`, "erro");
+      }
+    });
+  </script>
+</body>
+</html>

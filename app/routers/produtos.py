@@ -3,9 +3,15 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app import models, schemas
+from app.auth import exigir_usuario
 from app.database import get_db
 
-router = APIRouter(prefix="/produtos", tags=["produtos"])
+# Todas as rotas de produtos exigem login (token Bearer válido).
+router = APIRouter(
+    prefix="/produtos",
+    tags=["produtos"],
+    dependencies=[Depends(exigir_usuario)],
+)
 
 
 def _get_or_404(db: Session, produto_id: int) -> models.Produto:

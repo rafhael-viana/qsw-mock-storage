@@ -6,7 +6,14 @@ Trabalho final da disciplina **Testes e Qualidade de Software**.
 
 | Nome completo | Matrícula |
 |---------------|-----------|
-| _preencher_   | _preencher_ |
+| Ademar Rafhael Oliveira Viana   | PI23200381 |
+| Anderson de Moura Lima   | PI23200006 |
+| Allyson Juan De Sousa   | PI23200176 |
+| Taylon Anderson da Silva Lima   | PI23200319 |
+| Hemerson Kawan Ramos Cunha   | PI23200563 |
+| Arielly Borges Araujo   | PI23100603 |
+| Gabriel José Lopes Alves   | PI23200367 |
+| Hemelly karine de O. Serejo   | PI23100725 |
 
 ## 2. Descrição do Sistema
 
